@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+body {
+  @apply bg-gray-50 text-gray-900 antialiased;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-gray-100 rounded;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-gray-300 rounded hover:bg-gray-400;
+}
+
+/* Input focus states */
+input:focus,
+select:focus,
+textarea:focus {
+  @apply outline-none ring-2 ring-cyan-500 ring-opacity-50 border-cyan-500;
+}
+
+/* Button transitions */
+button {
+  @apply transition-all duration-150;
+}
+
+/* Card hover effects */
+.card-hover {
+  @apply transition-shadow duration-200 hover:shadow-lg;
+}
+
+/* Status badge colors */
+.status-new {
+  @apply bg-gray-100 text-gray-700;
+}
+
+.status-pitched {
+  @apply bg-yellow-100 text-yellow-700;
+}
+
+.status-trial {
+  @apply bg-blue-100 text-blue-700;
+}
+
+.status-active {
+  @apply bg-green-100 text-green-700;
+}
+
+.status-reorder {
+  @apply bg-emerald-100 text-emerald-700;
+}
+
+.status-lost {
+  @apply bg-red-100 text-red-700;
+}
+
+/* Leaflet map customizations */
+.leaflet-container {
+  @apply rounded-lg;
+  font-family: 'Inter', sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  @apply rounded-lg shadow-lg;
+}
+
+.leaflet-popup-content {
+  @apply m-3;
+}
+
+/* Custom marker styles */
+.custom-marker {
+  @apply flex items-center justify-center w-8 h-8 rounded-full text-white text-xs font-bold shadow-md;
+}
+
+.marker-college {
+  @apply bg-purple-500;
+}
+
+.marker-liquor {
+  @apply bg-cyan-500;
+}
+
+.marker-smoke {
+  @apply bg-orange-500;
+}
+
+.marker-profile {
+  @apply bg-green-500;
+}
+
+/* Form styles */
+.form-label {
+  @apply block text-sm font-medium text-gray-700 mb-1;
+}
+
+.form-input {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500;
+}
+
+.form-select {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm bg-white focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500;
+}
+
+.form-textarea {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm resize-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500;
+}
+
+/* Button styles */
+.btn-primary {
+  @apply px-4 py-2 bg-cyan-500 text-white font-medium rounded-lg hover:bg-cyan-600 active:bg-cyan-700 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply px-4 py-2 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 active:bg-gray-300;
+}
+
+.btn-success {
+  @apply px-4 py-2 bg-green-500 text-white font-medium rounded-lg hover:bg-green-600 active:bg-green-700;
+}
+
+.btn-danger {
+  @apply px-4 py-2 bg-red-500 text-white font-medium rounded-lg hover:bg-red-600 active:bg-red-700;
+}
+
+/* Table styles */
+.table-header {
+  @apply bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider;
+}
+
+.table-cell {
+  @apply px-4 py-3 text-sm text-gray-900;
+}
+
+.table-row {
+  @apply border-b border-gray-200 hover:bg-gray-50 transition-colors;
+}
+
+/* Animation utilities */
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Loading spinner */
+.spinner {
+  @apply animate-spin rounded-full h-5 w-5 border-2 border-gray-300 border-t-cyan-500;
+}
+
+/* Toast notifications */
+.toast {
+  @apply fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 animate-slide-up;
+}
+
+.toast-success {
+  @apply bg-green-500 text-white;
+}
+
+.toast-error {
+  @apply bg-red-500 text-white;
+}
+
+.toast-info {
+  @apply bg-cyan-500 text-white;
+}

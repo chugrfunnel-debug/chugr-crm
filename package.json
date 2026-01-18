@@ -1,0 +1,26 @@
+{
+  "name": "chugr-crm",
+  "version": "1.0.0",
+  "description": "Sales CRM for ChugR - manage outreach to liquor stores, smoke shops, and colleges",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "build": "cd client && npm run build",
+    "start": "cd server && npm start",
+    "init-sheets": "cd server && npm run init-sheets"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "author": "ChugR Team",
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,288 @@
+import { google } from 'googleapis';
+import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { v4 as uuidv4 } from 'uuid';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Sheet configuration
+const SHEETS_CONFIG = {
+  Profiles: [
+    'id', 'storeName', 'storeType', 'poc', 'phone', 'email',
+    'address', 'city', 'state', 'lat', 'lng', 'status',
+    'totalUnitsSold', 'lastContactDate', 'createdAt', 'googlePlaceId', 'notes'
+  ],
+  Reachouts: [
+    'id', 'profileId', 'date', 'method', 'poc', 'phone', 'email',
+    'notes', 'followUpDate', 'followUpContext', 'status', 'createdAt'
+  ],
+  Sales: [
+    'id', 'profileId', 'units', 'pricePerUnit', 'totalAmount',
+    'dealType', 'saleDate', 'deliveryDate', 'deliveryMethod',
+    'deliveryStatus', 'notes', 'createdAt'
+  ],
+  Colleges: [
+    'id', 'name', 'city', 'state', 'lat', 'lng', 'studentCount', 'type'
+  ]
+};
+
+// Seed data for Massachusetts colleges
+const MA_COLLEGES = [
+  { name: 'Harvard University', city: 'Cambridge', state: 'MA', lat: '42.3770', lng: '-71.1167', studentCount: '23731', type: 'private' },
+  { name: 'MIT', city: 'Cambridge', state: 'MA', lat: '42.3601', lng: '-71.0942', studentCount: '11574', type: 'private' },
+  { name: 'Boston University', city: 'Boston', state: 'MA', lat: '42.3505', lng: '-71.1054', studentCount: '36714', type: 'private' },
+  { name: 'Boston College', city: 'Chestnut Hill', state: 'MA', lat: '42.3355', lng: '-71.1685', studentCount: '14721', type: 'private' },
+  { name: 'Northeastern University', city: 'Boston', state: 'MA', lat: '42.3398', lng: '-71.0892', studentCount: '21655', type: 'private' },
+  { name: 'UMass Amherst', city: 'Amherst', state: 'MA', lat: '42.3868', lng: '-72.5301', studentCount: '31642', type: 'public' },
+  { name: 'UMass Boston', city: 'Boston', state: 'MA', lat: '42.3134', lng: '-71.0389', studentCount: '16459', type: 'public' },
+  { name: 'UMass Lowell', city: 'Lowell', state: 'MA', lat: '42.6543', lng: '-71.3257', studentCount: '18362', type: 'public' },
+  { name: 'Tufts University', city: 'Medford', state: 'MA', lat: '42.4085', lng: '-71.1183', studentCount: '12584', type: 'private' },
+  { name: 'Worcester Polytechnic Institute', city: 'Worcester', state: 'MA', lat: '42.2746', lng: '-71.8063', studentCount: '7086', type: 'private' },
+  { name: 'Brandeis University', city: 'Waltham', state: 'MA', lat: '42.3656', lng: '-71.2601', studentCount: '5823', type: 'private' },
+  { name: 'Suffolk University', city: 'Boston', state: 'MA', lat: '42.3588', lng: '-71.0622', studentCount: '7209', type: 'private' },
+  { name: 'Emerson College', city: 'Boston', state: 'MA', lat: '42.3522', lng: '-71.0667', studentCount: '5206', type: 'private' },
+  { name: 'Berklee College of Music', city: 'Boston', state: 'MA', lat: '42.3469', lng: '-71.0870', studentCount: '6658', type: 'private' },
+  { name: 'Holy Cross', city: 'Worcester', state: 'MA', lat: '42.2387', lng: '-71.8087', studentCount: '3136', type: 'private' }
+];
+
+// Seed data for sample profiles
+const SAMPLE_PROFILES = [
+  {
+    storeName: 'Cambridge Spirits',
+    storeType: 'liquor_store',
+    poc: 'Mike Chen',
+    phone: '617-555-0101',
+    email: 'mike@cambridgespirits.com',
+    address: '123 Mass Ave',
+    city: 'Cambridge',
+    state: 'MA',
+    lat: '42.3736',
+    lng: '-71.1097',
+    status: 'active',
+    totalUnitsSold: '45'
+  },
+  {
+    storeName: 'Boston Smoke Shop',
+    storeType: 'smoke_shop',
+    poc: 'Sarah Kim',
+    phone: '617-555-0102',
+    email: 'sarah@bostonsmoke.com',
+    address: '456 Newbury St',
+    city: 'Boston',
+    state: 'MA',
+    lat: '42.3496',
+    lng: '-71.0873',
+    status: 'pitched',
+    totalUnitsSold: '0'
+  },
+  {
+    storeName: 'Allston Liquors',
+    storeType: 'liquor_store',
+    poc: 'Dave Wilson',
+    phone: '617-555-0103',
+    email: 'dave@allstonliquors.com',
+    address: '789 Brighton Ave',
+    city: 'Boston',
+    state: 'MA',
+    lat: '42.3539',
+    lng: '-71.1337',
+    status: 'trial',
+    totalUnitsSold: '10'
+  },
+  {
+    storeName: 'Worcester Wine & Spirits',
+    storeType: 'liquor_store',
+    poc: 'Lisa Brown',
+    phone: '508-555-0104',
+    email: '',
+    address: '321 Main St',
+    city: 'Worcester',
+    state: 'MA',
+    lat: '42.2626',
+    lng: '-71.8023',
+    status: 'new',
+    totalUnitsSold: '0'
+  },
+  {
+    storeName: 'South Boston Tobacco',
+    storeType: 'smoke_shop',
+    poc: 'Tom Garcia',
+    phone: '617-555-0105',
+    email: 'tom@southbostontobacco.com',
+    address: '654 Broadway',
+    city: 'Boston',
+    state: 'MA',
+    lat: '42.3381',
+    lng: '-71.0476',
+    status: 'active',
+    totalUnitsSold: '25'
+  }
+];
+
+async function initializeSheets() {
+  console.log('🚀 Initializing Google Sheets...\n');
+
+  // Load credentials
+  let credentials;
+  if (process.env.GOOGLE_CREDENTIALS_JSON) {
+    credentials = JSON.parse(process.env.GOOGLE_CREDENTIALS_JSON);
+  } else {
+    const credPath = path.resolve(__dirname, '..', process.env.GOOGLE_CREDENTIALS_PATH || './google-credentials.json');
+    if (!fs.existsSync(credPath)) {
+      console.error('❌ Credentials file not found!');
+      console.error('   Please follow the setup guide in README.md');
+      process.exit(1);
+    }
+    credentials = JSON.parse(fs.readFileSync(credPath, 'utf8'));
+  }
+
+  const auth = new google.auth.GoogleAuth({
+    credentials,
+    scopes: ['https://www.googleapis.com/auth/spreadsheets']
+  });
+
+  const authClient = await auth.getClient();
+  const sheets = google.sheets({ version: 'v4', auth: authClient });
+  const spreadsheetId = process.env.GOOGLE_SHEETS_ID;
+
+  if (!spreadsheetId) {
+    console.error('❌ GOOGLE_SHEETS_ID not set in .env file');
+    process.exit(1);
+  }
+
+  console.log(`📊 Spreadsheet ID: ${spreadsheetId}\n`);
+
+  try {
+    // Get existing sheets
+    const spreadsheet = await sheets.spreadsheets.get({ spreadsheetId });
+    const existingSheets = spreadsheet.data.sheets.map(s => s.properties.title);
+    console.log(`📋 Existing tabs: ${existingSheets.join(', ') || 'none'}\n`);
+
+    // Create missing sheets
+    for (const sheetName of Object.keys(SHEETS_CONFIG)) {
+      if (!existingSheets.includes(sheetName)) {
+        console.log(`➕ Creating tab: ${sheetName}`);
+        await sheets.spreadsheets.batchUpdate({
+          spreadsheetId,
+          resource: {
+            requests: [{
+              addSheet: {
+                properties: { title: sheetName }
+              }
+            }]
+          }
+        });
+      } else {
+        console.log(`✓ Tab exists: ${sheetName}`);
+      }
+    }
+
+    // Add headers to each sheet
+    console.log('\n📝 Setting up headers...');
+    for (const [sheetName, headers] of Object.entries(SHEETS_CONFIG)) {
+      await sheets.spreadsheets.values.update({
+        spreadsheetId,
+        range: `${sheetName}!A1`,
+        valueInputOption: 'RAW',
+        resource: {
+          values: [headers]
+        }
+      });
+      console.log(`   ✓ ${sheetName} headers set`);
+    }
+
+    // Add seed data for colleges
+    console.log('\n🎓 Adding college data...');
+    const collegeRows = MA_COLLEGES.map(college => [
+      uuidv4(),
+      college.name,
+      college.city,
+      college.state,
+      college.lat,
+      college.lng,
+      college.studentCount,
+      college.type
+    ]);
+
+    // Check if colleges already exist
+    const existingColleges = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: 'Colleges!A:A'
+    });
+    
+    if (!existingColleges.data.values || existingColleges.data.values.length <= 1) {
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: 'Colleges!A:H',
+        valueInputOption: 'RAW',
+        resource: { values: collegeRows }
+      });
+      console.log(`   ✓ Added ${collegeRows.length} MA colleges`);
+    } else {
+      console.log(`   ✓ Colleges already populated (${existingColleges.data.values.length - 1} rows)`);
+    }
+
+    // Add seed data for profiles
+    console.log('\n🏪 Adding sample store profiles...');
+    const existingProfiles = await sheets.spreadsheets.values.get({
+      spreadsheetId,
+      range: 'Profiles!A:A'
+    });
+
+    if (!existingProfiles.data.values || existingProfiles.data.values.length <= 1) {
+      const now = new Date().toISOString();
+      const profileRows = SAMPLE_PROFILES.map(profile => [
+        uuidv4(),
+        profile.storeName,
+        profile.storeType,
+        profile.poc,
+        profile.phone,
+        profile.email,
+        profile.address,
+        profile.city,
+        profile.state,
+        profile.lat,
+        profile.lng,
+        profile.status,
+        profile.totalUnitsSold,
+        profile.status === 'active' ? new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] : '',
+        now,
+        '',
+        ''
+      ]);
+
+      await sheets.spreadsheets.values.append({
+        spreadsheetId,
+        range: 'Profiles!A:Q',
+        valueInputOption: 'RAW',
+        resource: { values: profileRows }
+      });
+      console.log(`   ✓ Added ${profileRows.length} sample profiles`);
+    } else {
+      console.log(`   ✓ Profiles already populated (${existingProfiles.data.values.length - 1} rows)`);
+    }
+
+    console.log('\n✅ Google Sheets initialization complete!');
+    console.log('\n📌 Next steps:');
+    console.log('   1. Run the backend: cd server && npm run dev');
+    console.log('   2. Run the frontend: cd client && npm run dev');
+    console.log('   3. Open http://localhost:5173 in your browser');
+
+  } catch (error) {
+    console.error('\n❌ Error:', error.message);
+    if (error.message.includes('not found')) {
+      console.error('\n   Make sure the spreadsheet ID is correct in your .env file');
+    }
+    if (error.message.includes('permission')) {
+      console.error('\n   Make sure you shared the spreadsheet with your service account email');
+    }
+    process.exit(1);
+  }
+}
+
+initializeSheets();
